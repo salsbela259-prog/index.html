@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 IoT LED Control</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e2f;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background-color: #2a2a40;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #00d2ff;
+        }
+        input {
+            width: 80%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #444;
+            border-radius: 8px;
+            background-color: #1e1e2f;
+            color: #fff;
+            text-align: center;
+            font-size: 16px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #00d2ff;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        button:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+        .btn-on {
+            background-color: #00e676;
+            color: #000;
+        }
+        .btn-off {
+            background-color: #ff1744;
+            color: #fff;
+        }
+        #status {
+            margin-top: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>تحكم في الليد الداخلي ESP32</h1>
+        <p>أدخلي الـ IP الخاص باللوحة هنا:</p>
+        
+        <input type="text" id="esp-ip" placeholder="مثال: 192.168.1.10">
+        
+        <div>
+            <button class="btn-on" onclick="toggleLED('on')">تشغيل الليد</button>
+            <button class="btn-off" onclick="toggleLED('off')">إطفاء الليد</button>
+        </div>
+        
+        <p id="status">في انتظار الأوامر...</p>
+    </div>
+
+    <!-- كود الجافا سكريبت لإرسال الأوامر -->
+    <script>
+        function toggleLED(state) {
+            const ipAddress = document.getElementById('esp-ip').value.trim();
+            const statusLabel = document.getElementById('status');
+
+            if (ipAddress === "") {
+                statusLabel.style.color = "#ffeb3b";
+                statusLabel.innerText = "⚠️ يرجى إدخال عنوان الـ IP أولاً.";
+                return;
+            }
+
+            statusLabel.style.color = "#00d2ff";
+            statusLabel.innerText = "جاري الاتصال باللوحة...";
+
+            // إرسال طلب HTTP GET إلى ESP32
+            const url = `http://${ipAddress}/${state}`;
+            
+            fetch(url)
+                .then(response => {
+                    if (response.ok) {
+                        statusLabel.style.color = state === 'on' ? "#00e676" : "#ff1744";
+                        statusLabel.innerText = state === 'on' ? "✅ تم تشغيل الليد!" : "🔴 تم إطفاء الليد!";
+                    } else {
+                        throw new Error('Network response was not ok');
+                    }
+                })
+                .catch(error => {
+                    statusLabel.style.color = "#ff1744";
+                    statusLabel.innerText = "❌ فشل الاتصال! تأكدي من الـ IP وأنكِ على نفس شبكة الواي فاي.";
+                    console.error('Error:', error);
+                });
+        }
+    </script>
+</body>
+</html>
